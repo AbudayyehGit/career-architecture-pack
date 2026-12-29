@@ -41,20 +41,29 @@ jobs:
     env:
       AI_ENABLED: "false"
     steps:
-      - name: Checkout repository
+      - name: Checkout youradius.com app repository
         uses: actions/checkout@v4
+        with:
+          repository: <OWNER>/youradius.com
+          ref: main
+          path: app-repo
+          token: ${{ secrets.YOURADIUS_REPO_READ_TOKEN }}
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
           cache: "npm"
+          cache-dependency-path: app-repo/package-lock.json
 
       - name: Install dependencies
+        working-directory: app-repo
         run: npm ci
 
       - name: Run ROUND_HALF_UP & CDTFA Reg 1521 unit tests
-        run: npm test -- --run
+        working-directory: app-repo
+        run: npm test
 
   verify-build:
     name: "Stage 3: Build & Gate Verification"
