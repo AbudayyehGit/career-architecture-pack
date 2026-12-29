@@ -1,4 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  DEFAULT_PORTFOLIO_DATA,
+  validatePortfolioData,
+  type PortfolioData,
+} from "../data/portfolio";
+import { ArtifactIntakeSection } from "./ArtifactIntakeSection";
 
 // SHA-256 hex digest of the 8-digit preview passcode (client-side only; not secret security)
 export const EXPECTED_PASSCODE_HASH =
@@ -150,6 +156,50 @@ export const PortfolioOverview: React.FC<PortfolioOverviewProps> = ({
   onLock,
   onOpenDocs,
 }) => {
+  const [portfolioData, setPortfolioData] = useState<PortfolioData>(
+    DEFAULT_PORTFOLIO_DATA
+  );
+  const [isCustomData, setIsCustomData] = useState(false);
+  const [importError, setImportError] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const validated = useMemo(
+    () => validatePortfolioData(portfolioData),
+    [portfolioData]
+  );
+
+  const handleImportFile = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setImportError("");
+    try {
+      const parsed: unknown = JSON.parse(await file.text());
+      validatePortfolioData(parsed);
+      setPortfolioData(parsed as PortfolioData);
+      setIsCustomData(true);
+    } catch (err) {
+      setImportError(
+        err instanceof Error ? `Invalid JSON: ${err.message}` : "Invalid JSON file."
+      );
+    }
+  };
+
+  const handleReset = () => {
+    setPortfolioData(DEFAULT_PORTFOLIO_DATA);
+    setIsCustomData(false);
+    setImportError("");
+  };
+
+  const statusText = importError
+    ? importError
+    : validated.warnings.length > 0
+      ? validated.warnings.join(" · ")
+      : "Guardrail OK: 0 inflated titles, 0 token patterns.";
+
   return (
     <div className="min-h-screen bg-[#F5F2EB] px-4 py-12 text-[#1B365D]">
       <main
@@ -165,10 +215,34 @@ export const PortfolioOverview: React.FC<PortfolioOverviewProps> = ({
             Portfolio — H. Joe Abudayyeh
           </h1>
           <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleImportFile}
+              className="sr-only"
+              aria-label="Import portfolio JSON file"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="min-h-12 min-w-12 cursor-pointer rounded-[6px] border border-[#1B365D] bg-white px-4 text-base font-semibold text-[#1B365D] transition-colors hover:bg-[#ECE7DC]"
+            >
+              Import JSON
+            </button>
+            {isCustomData ? (
+              <button
+                type="button"
+                onClick={handleReset}
+                className="min-h-12 min-w-12 cursor-pointer rounded-[6px] border border-[#1B365D] bg-white px-4 text-base font-semibold text-[#1B365D] transition-colors hover:bg-[#ECE7DC]"
+              >
+                Reset
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={onOpenDocs}
-              className="min-h-12 cursor-pointer rounded-[6px] border border-[#1B365D] bg-white px-4 text-base font-semibold text-[#1B365D] transition-colors hover:bg-[#ECE7DC]"
+              className="min-h-12 min-w-12 cursor-pointer rounded-[6px] border border-[#1B365D] bg-white px-4 text-base font-semibold text-[#1B365D] transition-colors hover:bg-[#ECE7DC]"
             >
               Architecture Pack
             </button>
@@ -176,79 +250,91 @@ export const PortfolioOverview: React.FC<PortfolioOverviewProps> = ({
               type="button"
               id="lock-btn"
               onClick={onLock}
-              className="min-h-12 cursor-pointer rounded-[6px] border-0 bg-[#1B365D] px-5 text-base font-semibold text-white transition-colors hover:bg-[#142947]"
+              className="min-h-12 min-w-12 cursor-pointer rounded-[6px] border-0 bg-[#1B365D] px-5 text-base font-semibold text-white transition-colors hover:bg-[#142947]"
             >
               Lock
             </button>
           </div>
         </div>
 
-        <section className="mt-5 border-t border-[#C9C3B8] pt-4">
-          <h2 className="mt-0 mb-3 text-xl font-bold text-[#1B365D]">
-            Verified Dual-Lane Releases
-          </h2>
-          <p className="mb-3 leading-relaxed">
-            <strong>youradius.com</strong>{" "}
-            <span className="ml-1.5 inline-block rounded-[4px] bg-[#E6ECE8] px-2 py-0.5 text-[0.8rem] font-bold text-[#4A7C59]">
-              v0.1.0-baseline
-            </span>{" "}
-            — Zero-AI-by-default trade-shop utilities (ADR-001: integer-cent
-            ROUND_HALF_UP, CDTFA Reg 1521 tax separation, MANIFEST.sha256).
+        <header className="mt-5 border-t border-[#C9C3B8] pt-4">
+          <p className="m-0 text-lg font-bold text-[#1B365D]">
+            Systems QA Analyst / Solutions Developer
           </p>
-          <p className="mb-0 leading-relaxed">
-            <strong>peernotebook.com</strong>{" "}
-            <span className="ml-1.5 inline-block rounded-[4px] bg-[#E6ECE8] px-2 py-0.5 text-[0.8rem] font-bold text-[#4A7C59]">
-              v0.1.0-overlay
-            </span>{" "}
-            — Manifest V3 CalAIM H0038 peer-support overlay (Dexie.js queue,
-            row-by-row wipe-on-sync Supabase, 4-part stencils, client-peer
-            Location-Alias, zero-DOM-secret check).
+          <p className="mt-1.5 mb-3 text-sm leading-relaxed text-[#1B365D]">
+            Builds deterministic web utilities and browser overlays verified
+            against ADR-001 integer-cent <code>ROUND_HALF_UP</code> math, CDTFA
+            Reg 1521 tax separation, <code>MANIFEST.sha256</code> baselines,
+            Dexie.js row-by-row wipe-on-sync queues, and zero-DOM-secret checks.
           </p>
-        </section>
+          <dl className="m-0 space-y-1.5 text-sm leading-relaxed text-[#3A5273]">
+            <div>
+              <dt className="inline font-semibold text-[#1B365D]">Clients: </dt>
+              <dd className="inline">
+                Solutions Analyst &amp; Application Developer (plain storefront
+                attribution: <strong>Joe</strong> where applicable).
+              </dd>
+            </div>
+            <div>
+              <dt className="inline font-semibold text-[#1B365D]">
+                Recruiters &amp; ATS:{" "}
+              </dt>
+              <dd className="inline">
+                Systems QA Analyst (secondary: Applied Workflow / Solutions
+                Developer).
+              </dd>
+            </div>
+          </dl>
+          <p className="mt-3 mb-0 border-l-[3px] border-[#4A7C59] pl-3 text-[0.875rem] leading-relaxed text-[#3A5273]">
+            Boundary note: <strong>Archive</strong> hosted samples and{" "}
+            <strong>Draft / Needs Work</strong> items are kept outside verified
+            dual-lane release tags and manifests until smoke-checked and scoped.
+          </p>
+        </header>
 
-        <section className="mt-5 border-t border-[#C9C3B8] pt-4">
-          <h2 className="mt-0 mb-3 text-xl font-bold text-[#1B365D]">
-            Reference &amp; Archive
-          </h2>
-          <p className="mb-3 leading-relaxed">
-            <strong>scholastic-writers.vercel.app</strong>{" "}
-            <span className="ml-1.5 inline-block rounded-[4px] bg-[#E6ECE8] px-2 py-0.5 text-[0.8rem] font-bold text-[#4A7C59]">
-              Archive · Hosted Sample
-            </span>{" "}
-            — Historical editorial/web sample tied to prior Scholastic Writers
-            work.
-          </p>
-          <p className="mb-0 leading-relaxed">
-            <strong>data-quality-ecru.vercel.app</strong>{" "}
-            <span className="ml-1.5 inline-block rounded-[4px] bg-[#E6ECE8] px-2 py-0.5 text-[0.8rem] font-bold text-[#4A7C59]">
-              Archive · Hosted Sample
-            </span>{" "}
-            — Hosted data-quality reference/prototype UI.
-          </p>
-        </section>
+        <p
+          id="guard-status"
+          role="status"
+          aria-live="polite"
+          className={`mt-4 mb-0 rounded-[6px] border px-3.5 py-2 text-sm font-semibold ${
+            importError || validated.warnings.length > 0
+              ? "border-[#8A1C1C]/40 bg-[#FDF2F2] text-[#8A1C1C]"
+              : "border-[#4A7C59]/40 bg-[#E6ECE8] text-[#2F5D3E]"
+          }`}
+        >
+          {statusText}
+        </p>
 
-        <section className="mt-5 border-t border-[#C9C3B8] pt-4">
-          <h2 className="mt-0 mb-3 text-xl font-bold text-[#1B365D]">
-            Pro Bono &amp; Needs Work
-          </h2>
-          <p className="mb-3 leading-relaxed">
-            <strong>twinrayjstudios.com</strong>{" "}
-            <span className="ml-1.5 inline-block rounded-[4px] bg-[#E6ECE8] px-2 py-0.5 text-[0.8rem] font-bold text-[#4A7C59]">
-              Pro Bono · Site Administration
-            </span>{" "}
-            — Static HTML5/CSS3/vanilla JS modernization and ongoing
-            administration (March 2025–Present; prior dev October 2020–March
-            2021).
-          </p>
-          <p className="mb-0 leading-relaxed">
-            <strong>Unfinished / Draft Prototypes</strong>{" "}
-            <span className="ml-1.5 inline-block rounded-[4px] bg-[#E6ECE8] px-2 py-0.5 text-[0.8rem] font-bold text-[#4A7C59]">
-              Draft / Needs Work
-            </span>{" "}
-            — Kept outside dual-lane tags and manifests until smoke-checked and
-            scoped.
-          </p>
-        </section>
+        <div id="tiers-root">
+          {validated.tiers.map((tier, tierIndex) => (
+            <section
+              key={`${tier.title}-${tierIndex}`}
+              className="mt-5 border-t border-[#C9C3B8] pt-4"
+            >
+              <h2 className="mt-0 mb-3 text-xl font-bold text-[#1B365D]">
+                {tier.title}
+              </h2>
+              <div className="space-y-3">
+                {tier.items.map((item, itemIndex) => (
+                  <div
+                    key={`${item.name}-${itemIndex}`}
+                    className="rounded-[6px] border border-[#C9C3B8] bg-white px-4 py-3"
+                  >
+                    <strong className="text-[#1B365D]">{item.name}</strong>{" "}
+                    <span className="ml-1.5 inline-block rounded-[4px] bg-[#E6ECE8] px-2 py-0.5 text-[0.8rem] font-bold text-[#2F5D3E]">
+                      {item.tag}
+                    </span>
+                    <p className="mt-1 mb-0 text-sm leading-relaxed text-[#3A5273]">
+                      {item.boundary}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <ArtifactIntakeSection />
       </main>
     </div>
   );
