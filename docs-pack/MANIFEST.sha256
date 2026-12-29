@@ -13,3 +13,10 @@
 <SHA256_OR_PENDING>  docs-pack/03-verification-ieee-1012/test-plan-round-half-up.md
 <SHA256_OR_PENDING>  docs-pack/04-operations-12207-2026/ci-gates-overview.md
 <SHA256_OR_PENDING>  docs-pack/04-operations-12207-2026/release-runbook.md
+
+# --- peernotebook.com (Manifest V3 extension repo) release artifacts ---
+# Replace <SHA256_OR_PENDING> inside peernotebook.com repo before tagging:
+<SHA256_OR_PENDING>  manifest.json
+<SHA256_OR_PENDING>  package.json
+<SHA256_OR_PENDING>  tests/stencil.test.mjs
+<SHA256_OR_PENDING>  docs-pack/MANIFEST.sha256
