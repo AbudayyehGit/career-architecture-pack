@@ -1,8 +1,16 @@
 import React, { useMemo, useState } from "react";
 import { ALL_DOCS, groupDocs, type DocEntry } from "./data/docs";
 import { MarkdownView } from "./components/MarkdownView";
+import {
+  PortfolioGateForm,
+  PortfolioOverview,
+  readGateUnlocked,
+  writeGateUnlocked,
+} from "./components/PortfolioPreviewGate";
 
 export const App: React.FC = () => {
+  const [unlocked, setUnlocked] = useState<boolean>(() => readGateUnlocked());
+  const [view, setView] = useState<"portfolio" | "docs">("portfolio");
   const [selectedId, setSelectedId] = useState<string>(ALL_DOCS[0]?.id ?? "");
   const [query, setQuery] = useState<string>("");
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
@@ -41,6 +49,37 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0 });
   };
 
+  const handleLock = () => {
+    writeGateUnlocked(false);
+    setUnlocked(false);
+    setView("portfolio");
+    setMenuOpen(false);
+    window.scrollTo({ top: 0 });
+  };
+
+  if (!unlocked) {
+    return (
+      <PortfolioGateForm
+        onUnlock={() => {
+          setUnlocked(true);
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    );
+  }
+
+  if (view === "portfolio") {
+    return (
+      <PortfolioOverview
+        onLock={handleLock}
+        onOpenDocs={() => {
+          setView("docs");
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#F5F2EB] text-[#1B365D]">
       <header className="sticky top-0 z-20 border-b-2 border-[#1B365D] bg-[#1B365D] text-[#F5F2EB] print:hidden">
@@ -65,13 +104,33 @@ export const App: React.FC = () => {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="min-h-12 min-w-12 shrink-0 rounded border border-[#F5F2EB]/50 bg-[#F5F2EB] px-4 text-sm font-semibold text-[#1B365D] hover:bg-[#ECE7DC]"
-          >
-            Print
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setView("portfolio");
+                setMenuOpen(false);
+                window.scrollTo({ top: 0 });
+              }}
+              className="min-h-12 shrink-0 rounded border border-[#F5F2EB]/50 px-3 text-sm font-semibold text-[#F5F2EB] hover:bg-[#F5F2EB]/15"
+            >
+              Portfolio
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="min-h-12 min-w-12 shrink-0 rounded border border-[#F5F2EB]/50 bg-[#F5F2EB] px-4 text-sm font-semibold text-[#1B365D] hover:bg-[#ECE7DC]"
+            >
+              Print
+            </button>
+            <button
+              type="button"
+              onClick={handleLock}
+              className="min-h-12 shrink-0 rounded border border-[#F5F2EB]/50 bg-[#142947] px-3 text-sm font-semibold text-[#F5F2EB] hover:bg-[#0F1F36]"
+            >
+              Lock
+            </button>
+          </div>
         </div>
       </header>
 
