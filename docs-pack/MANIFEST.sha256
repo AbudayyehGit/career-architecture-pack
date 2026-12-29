@@ -1,0 +1,15 @@
+# SHA-256 Baseline Manifest Template — YouRadius.com (v0.1.0-baseline)
+# Replace <SHA256_OR_PENDING> with actual digests before tagging release:
+#   sha256sum <files> > docs-pack/MANIFEST.sha256
+# Verify with:
+#   sha256sum -c docs-pack/MANIFEST.sha256
+
+<SHA256_OR_PENDING>  package.json
+<SHA256_OR_PENDING>  scripts/verify-build.mjs
+<SHA256_OR_PENDING>  tests/quote-math.test.mjs
+<SHA256_OR_PENDING>  docs-pack/01-requirements-iso-29148/rtm-traceability.md
+<SHA256_OR_PENDING>  docs-pack/01-requirements-iso-29148/srs-youradius-quotes.md
+<SHA256_OR_PENDING>  docs-pack/02-architecture-iso-42010/adr/ADR-001-zero-runtime-ai-integer-cents.md
+<SHA256_OR_PENDING>  docs-pack/03-verification-ieee-1012/test-plan-round-half-up.md
+<SHA256_OR_PENDING>  docs-pack/04-operations-12207-2026/ci-gates-overview.md
+<SHA256_OR_PENDING>  docs-pack/04-operations-12207-2026/release-runbook.md
